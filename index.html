@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مخطّط رشّ المسيّرات الزراعية والجرعات | Drone Agri-Spray & Dosage Planner — المبرمج مرتضى</title>
+<meta name="description" content="Real agricultural spray-drone mission planner: application rate, nozzle flow, tank loads, drift risk, calibration catch test and cost per hectare. مخطط رش زراعي حقيقي للمسيّرات.">
+<style>
+:root{--bg:#07140d;--bg2:#0b2015;--card:rgba(255,255,255,.06);--card2:rgba(255,255,255,.09);--line:rgba(255,255,255,.14);--txt:#eef7f0;--mut:#a7c4ae;--grn:#34d399;--lime:#a3e635;--amb:#fbbf24;--red:#f87171;--cyan:#22d3ee;--r:18px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:radial-gradient(1000px 500px at 85% -10%,#14532d66,transparent),radial-gradient(800px 450px at 0 20%,#36531455,transparent),linear-gradient(160deg,var(--bg),var(--bg2));color:var(--txt);min-height:100vh}
+.wrap{max-width:1180px;margin:auto;padding:18px 14px 90px}
+header{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:20px;border:1px solid var(--line);border-radius:24px;background:linear-gradient(135deg,rgba(52,211,153,.16),rgba(163,230,53,.06));backdrop-filter:blur(10px)}
+.hero-ic{width:92px;height:92px;flex:0 0 auto}
+.rotor{transform-box:fill-box;transform-origin:center;animation:spin .5s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.drop{animation:fall 1.6s ease-in infinite}
+@keyframes fall{0%{transform:translateY(0);opacity:0}25%{opacity:1}100%{transform:translateY(26px);opacity:0}}
+h1{margin:0;font-size:clamp(24px,4.5vw,40px);line-height:1.25}
+.sub{color:var(--mut);margin:6px 0 0;max-width:760px;line-height:1.7}
+.badge{display:inline-block;padding:3px 12px;border:1px solid var(--grn);border-radius:999px;color:var(--lime);font-size:13px;margin-bottom:8px}
+.credit{font-weight:700;color:var(--lime)}
+#langBtn{margin-inline-start:auto;background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:999px;padding:10px 18px;cursor:pointer;font-size:15px;transition:.2s}
+#langBtn:hover{border-color:var(--grn);transform:translateY(-1px)}
+section{margin-top:18px;padding:18px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);backdrop-filter:blur(8px)}
+h2{margin:0 0 6px;font-size:21px;display:flex;gap:9px;align-items:center}
+.hint{color:var(--mut);line-height:1.7;margin:4px 0 12px;font-size:14px}
+.ic{width:26px;height:26px;flex:0 0 auto;transition:transform .35s}
+section:hover .ic{transform:rotate(-8deg) scale(1.12)}
+/* Dashboard */
+#dash{border-color:rgba(163,230,53,.45);background:linear-gradient(150deg,rgba(52,211,153,.14),rgba(255,255,255,.04))}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:11px;margin-top:12px}
+.kpi{background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:15px;padding:13px;transition:.25s;animation:rise .5s both}
+.kpi:hover{transform:translateY(-3px);border-color:var(--grn)}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.kpi b{display:block;font-size:25px;color:var(--lime);font-variant-numeric:tabular-nums;transition:.2s}
+.kpi span{color:var(--mut);font-size:13px;line-height:1.5;display:block;margin-top:3px}
+.kpi.warn b{color:var(--amb)}.kpi.bad b{color:var(--red)}
+#verdict{margin-top:13px;padding:14px 16px;border-radius:14px;font-weight:700;line-height:1.8;border:1px solid}
+#verdict.go{background:rgba(52,211,153,.15);border-color:var(--grn)}
+#verdict.caution{background:rgba(251,191,36,.14);border-color:var(--amb)}
+#verdict.nogo{background:rgba(248,113,113,.15);border-color:var(--red)}
+.meter{height:14px;background:rgba(0,0,0,.4);border-radius:999px;overflow:hidden;margin-top:8px}
+.meter i{display:block;height:100%;border-radius:999px;background:var(--grn);transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px}
+label{display:block;font-size:13.5px;color:var(--mut);line-height:1.6}
+input,select{width:100%;margin-top:5px;padding:11px 12px;border-radius:11px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:var(--txt);font-size:16px;outline:none;transition:.2s}
+input:focus,select:focus{border-color:var(--grn);box-shadow:0 0 0 3px rgba(52,211,153,.25)}
+input[type=range]{padding:0;accent-color:var(--lime)}
+.btn{background:linear-gradient(135deg,#047857,#4d7c0f);color:#fff;border:0;border-radius:12px;padding:11px 18px;cursor:pointer;font-size:15px;font-weight:700;transition:.2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(52,211,153,.35)}
+.btn.ghost{background:var(--card2);border:1px solid var(--line);color:var(--txt)}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.presets{display:flex;gap:9px;flex-wrap:wrap}
+.preset{background:rgba(0,0,0,.3);border:1px solid var(--line);color:var(--txt);border-radius:999px;padding:9px 15px;cursor:pointer;transition:.2s;font-size:14px}
+.preset:hover,.preset.on{border-color:var(--lime);color:var(--lime);transform:translateY(-2px)}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:start;font-variant-numeric:tabular-nums}
+th{color:var(--lime)}
+.scrollx{overflow-x:auto}
+.warns{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:8px}
+.warns li{padding:10px 13px;border-radius:11px;background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.5);line-height:1.7;font-size:14px}
+.warns li.ok{background:rgba(52,211,153,.12);border-color:rgba(52,211,153,.5)}
+.warns li.bad{background:rgba(248,113,113,.13);border-color:rgba(248,113,113,.55)}
+canvas{width:100%;height:auto;display:block}
+#fieldMap{width:100%;height:auto;display:block;border-radius:14px;background:linear-gradient(180deg,#0d2b18,#123a1f)}
+.passline{stroke-dasharray:7 5;animation:dash 1.2s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-24}}
+.bar-row{display:grid;grid-template-columns:130px 1fr 90px;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.bar{height:18px;background:rgba(0,0,0,.4);border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:999px;transition:width .6s}
+#log{list-style:none;padding:0;margin:0;display:grid;gap:7px;font-size:13.5px;color:var(--mut);max-height:190px;overflow:auto}
+#log li{border-inline-start:3px solid var(--grn);padding:4px 10px;background:rgba(0,0,0,.22);border-radius:8px}
+.formula{background:rgba(0,0,0,.32);border:1px dashed rgba(163,230,53,.5);border-radius:12px;padding:12px 15px;line-height:2;font-size:14.5px;direction:ltr;text-align:left;overflow-x:auto;white-space:nowrap}
+footer{margin-top:20px;padding:18px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);line-height:2;text-align:center}
+footer a{color:var(--cyan);text-decoration:none;font-weight:700}
+footer a:hover{text-decoration:underline}
+.saved-item{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:11px 13px;border:1px solid var(--line);border-radius:12px;margin-top:9px;background:rgba(0,0,0,.25);font-size:14px;line-height:1.7}
+/* Sabouna */
+#sabBtn{position:fixed;bottom:20px;inset-inline-end:20px;width:66px;height:66px;border-radius:50%;border:3px solid #fff3;background:radial-gradient(circle at 35% 30%,#ff8a80,#e53935 55%,#b71c1c);cursor:pointer;z-index:60;box-shadow:0 10px 26px rgba(229,57,53,.5);transition:transform .25s;padding:0}
+#sabBtn:hover{transform:scale(1.09) rotate(-4deg)}
+.eye{position:absolute;top:22px;width:13px;height:17px;background:#fff;border-radius:50%}
+.eye.l{left:15px}.eye.r{right:15px}
+.pupil{position:absolute;top:5px;left:3.5px;width:6.5px;height:8px;background:#1a1a1a;border-radius:50%}
+#sabPanel{position:fixed;bottom:98px;inset-inline-end:20px;width:min(380px,calc(100vw - 32px));max-height:min(560px,78vh);display:flex;flex-direction:column;background:#101d14f5;border:1px solid rgba(163,230,53,.4);border-radius:20px;z-index:61;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.55);animation:pop .3s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}
+#sabPanel[hidden]{display:none}
+#sabHead{display:flex;justify-content:space-between;align-items:center;padding:13px 16px;background:linear-gradient(90deg,#b71c1c,#e53935);font-weight:800}
+#sabHead button{background:none;border:0;color:#fff;font-size:18px;cursor:pointer;padding:10px 14px;min-width:44px;min-height:44px}
+#sabMsgs{padding:13px;overflow-y:auto;display:grid;gap:9px;font-size:14.5px;line-height:1.75}
+.msg{padding:10px 13px;border-radius:14px;max-width:92%}
+.msg.bot{background:rgba(255,255,255,.08);justify-self:start}
+.msg.me{background:rgba(52,211,153,.25);justify-self:end}
+#sabQuick{display:flex;gap:7px;flex-wrap:wrap;padding:0 13px 10px}
+#sabQuick button{background:rgba(0,0,0,.35);border:1px solid var(--line);color:var(--lime);border-radius:999px;padding:6px 12px;cursor:pointer;font-size:12.5px}
+#sabForm{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+#sabForm input{margin:0;flex:1}
+@media(max-width:560px){.bar-row{grid-template-columns:95px 1fr 70px}.hero-ic{width:66px;height:66px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media print{body{background:#fff;color:#111}section,header,footer{background:#fff;border-color:#999;color:#111}.sub,.hint,label,.kpi span{color:#333}.kpi{background:#f4f4f4}.kpi b{color:#14532d}#sabBtn,#sabPanel,.btnrow,.presets,#langBtn{display:none!important}input,select{background:#fff;color:#111}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<svg class="hero-ic" viewBox="0 0 100 100" aria-hidden="true">
+<g stroke="#a3e635" stroke-width="3" fill="none"><path d="M50 42 L22 26 M50 42 L78 26 M50 42 L22 58 M50 42 L78 58"/></g>
+<g fill="#34d399"><ellipse class="rotor" cx="20" cy="24" rx="14" ry="3.4"/><ellipse class="rotor" cx="80" cy="24" rx="14" ry="3.4"/><ellipse class="rotor" cx="20" cy="60" rx="14" ry="3.4"/><ellipse class="rotor" cx="80" cy="60" rx="14" ry="3.4"/></g>
+<rect x="36" y="36" width="28" height="15" rx="6" fill="#14532d" stroke="#a3e635" stroke-width="2.5"/>
+<rect x="42" y="51" width="16" height="10" rx="3" fill="#22d3ee" opacity=".85"/>
+<g fill="#7dd3fc"><circle class="drop" cx="38" cy="66" r="2.6"/><circle class="drop" style="animation-delay:.4s" cx="50" cy="66" r="2.6"/><circle class="drop" style="animation-delay:.8s" cx="62" cy="66" r="2.6"/></g>
+</svg>
+<div>
+<span class="badge" data-i="badge"></span>
+<h1 data-i="title"></h1>
+<p class="sub" data-i="subtitle"></p>
+<p class="sub"><span class="credit" data-i="credit"></span></p>
+</div>
+<button id="langBtn" type="button">English</button>
+</header>
+
+<section id="dash" aria-label="dashboard">
+<h2><svg aria-hidden="true" class="ic" viewBox="0 0 24 24" fill="none" stroke="#a3e635" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg><span data-i="dashT"></span></h2>
+<p class="hint" data-i="dashH"></p>
+<div class="kpis" id="kpis"></div>
+<div id="verdict" class="go" aria-live="polite"></div>
+<div class="meter" aria-hidden="true"><i id="driftBar" style="width:80%"></i></div>
+<p class="hint" id="driftLabel"></p><p class="hint" id="driftDed"></p><ul class="warns" id="warns"></ul>
+</section>
+
+<section>
+<h2><svg aria-hidden="true" class="ic" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2"><path d="M12 3v3M12 6c-4 0-7 3-7 7h14c0-4-3-7-7-7zM5 20h14M8 16v4M16 16v4"/></svg><span data-i="presetT"></span></h2>
+<p class="hint" data-i="presetH"></p>
+<div class="presets" id="presets"></div>
+</section>
+
+<section>
+<h2><svg aria-hidden="true" class="ic" viewBox="0 0 24 24" fill="none" stroke="#a3e635" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 12h18M12 5v14"/></svg><span data-i="fieldT"></span></h2>
+<div class="grid" id="fieldGrid"></div>
+</section>
+
+<section>
+<h2><svg aria-hidden="true" class="ic" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2"><path d="M12 3c3 4.5 6 8 6 11a6 6 0 1 1-12 0c0-3 3-6.5 6-11z"/></svg><span data-i="sprayT"></span></h2>
+<div class="grid" id="sprayGrid"></div>
+<label style="margin-top:14px"><span data-i="speedSlider"></span>: <b id="speedVal"></b>
+<input type="range" id="speedRange" min="1" max="12" step="0.1" value="6"></label>
+</section>
+
+<section>
+<h2><svg aria-hidden="true" class="ic" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2"><path d="M9 3h6M10 3v6l-5 9a2.4 2.4 0 0 0 2 3.6h10A2.4 2.4 0 0 0 19 18l-5-9V3"/></svg><span data-i="prodT"></span></h2>
+<div class="grid" id="prodGrid"></div>
+</section>
+
+<section>
+<h2><svg aria-hidden="true" class="ic" viewBox="0 0 24 24" fill="none" stroke="#7dd3fc" stroke-width="2"><path d="M3 8h10a3 3 0 1 0-3-3M2 12h15a3 3 0 1 1-3 3M4 16h7"/></svg><span data-i="wxT"></span></h2>
+<p class="hint" data-i="wxH"></p>
+<div class="grid" id="wxGrid"></div>
+</section>
+
+<section>
+<h2><svg aria-hidden="true" class="ic" viewBox="0 0 24 24" fill="none" stroke="#a3e635" stroke-width="2"><path d="M4 20h16M6 20V9l6-5 6 5v11M10 20v-6h4v6"/></svg><span data-i="mapT"></span></h2>
+<p class="hint" data-i="mapH"></p>
+<svg id="fieldMap" viewBox="0 0 800 420" role="img" aria-label="field passes map"></svg>
+<div id="mapLegend" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:13px"></div><div id="timeBars" style="margin-top:14px"></div>
+</section>
+
+<section>
+<h2><svg aria-hidden="true" class="ic" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2"><path d="M4 19V5M4 19h16M7 15l4-5 3 3 5-7"/></svg><span data-i="chartT"></span></h2>
+<p class="hint" data-i="chartH"></p>
+<canvas id="flowChart" width="1000" height="340" role="img" aria-label="Flow versus speed chart"></canvas>
+<div class="scrollx"><table id="sensTable"></table></div>
+</section>
+
+<section>
+<h2><svg aria-hidden="true" class="ic" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16M10 10v10"/></svg><span data-i="loadsT"></span></h2>
+<p class="hint" data-i="loadsH"></p>
+<div class="scrollx"><table id="loadsTable"></table></div>
+</section>
+
+<section>
+<h2><svg aria-hidden="true" class="ic" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg><span data-i="calT"></span></h2>
+<p class="hint" data-i="calH"></p>
+<div class="grid" id="calGrid"></div>
+<div id="calOut" style="margin-top:12px;line-height:2"></div>
+</section>
+
+<section>
+<h2><svg aria-hidden="true" class="ic" viewBox="0 0 24 24" fill="none" stroke="#a3e635" stroke-width="2"><path d="M5 4h11l3 3v13H5zM8 9h8M8 13h8M8 17h5"/></svg><span data-i="planT"></span></h2>
+<div class="grid"><label><span data-i="planName"></span><input id="planName" type="text"></label></div>
+<div class="btnrow">
+<button class="btn" id="saveBtn" type="button"></button>
+<button class="btn ghost" id="csvBtn" type="button"></button>
+<button class="btn ghost" id="jsonBtn" type="button"></button>
+<button class="btn ghost" id="printBtn" type="button"></button>
+</div>
+<div id="savedList"></div>
+<h2 style="margin-top:20px;font-size:17px"><span data-i="logT"></span></h2>
+<ul id="log"></ul>
+</section>
+
+<section>
+<h2><svg aria-hidden="true" class="ic" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span data-i="howT"></span></h2>
+<div id="howBody" style="line-height:2"></div>
+<div class="formula">Flow (L/min) = Rate (L/ha) × Speed (km/h) × Pass spacing (m) ÷ 600<br>
+Pass spacing = Swath × (1 − Overlap%) · Area per tank (ha) = Tank (L) ÷ Rate (L/ha)<br>
+Nozzle capacity ∝ √(pressure) · Actual rate = Flow × 600 ÷ (Speed × Spacing)</div>
+<p class="hint" data-i="honest"></p>
+</section>
+
+<footer>
+<div><b data-i="contactT"></b></div>
+<div>📷 Instagram: <a href="https://instagram.com/hd34" target="_blank" rel="noopener">@hd34</a></div>
+<div>📞 <a href="tel:+17633422732">+17633422732</a> · <a href="tel:+447576061496">+447576061496</a></div>
+<div data-i="footer"></div>
+</footer>
+</div>
+
+<button id="sabBtn" type="button" aria-label="Sabouna AI" aria-expanded="false" aria-controls="sabPanel">
+<span class="eye l"><span class="pupil"></span></span><span class="eye r"><span class="pupil"></span></span>
+</button>
+<div id="sabPanel" hidden role="dialog" aria-label="Sabouna AI">
+<div id="sabHead"><span>🔴 صابونة AI · Sabouna AI</span><button id="sabClose" type="button" aria-label="close">✕</button></div>
+<div id="sabMsgs" aria-live="polite"></div>
+<div id="sabQuick"></div>
+<form id="sabForm"><input id="sabInput" autocomplete="off" aria-label="Sabouna AI message"><button class="btn" type="submit" id="sabSend"></button></form>
+</div>
+<script>
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+let lang="ar";try{const _l=localStorage.getItem("agriLang");if(_l==="ar"||_l==="en")lang=_l}catch(e){}
+const T={
+ar:{badge:"هندسة طائرات مسيّرة · مشروع حقيقي",title:"مخطّط رشّ المسيّرات الزراعية والجرعات",subtitle:"من أرقام حقلك وطائرتك الحقيقية: معدل الرش، تدفق الفوهات، حمولات الخزان، خطر الانجراف، معايرة الكأس، والتكلفة لكل هكتار — حسابات هندسية فعلية في متصفحك، لا محاكاة ولا أرقام وهمية.",credit:"المبرمج مرتضى · Programmer Mortada",
+dashT:"لوحة التحكم — مؤشرات حية من مدخلاتك",dashH:"القيم الابتدائية مثال للتجربة — استبدلها بأرقام حقلك وطائرتك وقياساتك. كل رقم هنا محسوب الآن من الحقول بالأسفل ويتحدث مع كل تغيير. الحكم يجمع الريح والانجراف وقدرة الفوهات.",
+presetT:"إعدادات بداية (أمثلة قابلة للتعديل)",presetH:"نقاط بداية لفئات طائرات رش شائعة — عدّلها دائماً لأرقام طائرتك وملصق منتجك الفعلية.",
+fieldT:"الحقل",sprayT:"نظام الرش والطائرة",prodT:"المنتج والتكلفة والتشغيل",wxT:"الطقس وخطر الانجراف",wxH:"أدخل قياسات موقعك الحالية. الدرجة شفافة الخصومات بالأسفل، وملصق المنتج والقانون المحلي يعلوان أي حساب.",
+mapT:"خريطة خطوط الرش ووقت المهمة",mapH:"خطوط ذهاب وإياب بمسافة التمرير الفعلية، ملوّنة حسب حمولة الخزان التقديرية. المسافة والوقت من مساحة الحقل وسرعتك.",
+chartT:"التدفق المطلوب مقابل السرعة",chartH:"الخط من معادلة الرش الحقيقية بمعدلك ومسافتك الحاليين، والنقطة سرعتك المختارة. الجدول يريك أثر تغيير السرعة.",
+loadsT:"جدول حمولات الخزان",loadsH:"كل حمولة: مساحتها وحجمها وكمية المنتج والماء ووقت رشها. الحمولة الأخيرة جزئية إن لم يقسم الحجم بالتساوي.",
+calT:"معايرة الكأس (Catch Test) الحقيقية",calH:"القيم الابتدائية مثال فقط — استبدلها بقياسك. اجمع خرج فوهة واحدة عند ضغط التشغيل الحالي في كأس مدرّج لثوانٍ معلومة وأدخل القياس، وافحص بقية الفوهات أيضاً عن انسداد جزئي: نحسب معدلك الفعلي والسرعة أو الضغط المصححين.",
+planT:"حفظ الخطة وتصديرها وسجل الأحداث",planName:"اسم الخطة",logT:"سجل أحداث حقيقي",
+howT:"طريقة الاستخدام والصدق الهندسي",contactT:"للتواصل | Contact",footer:"مخطّط رشّ المسيّرات الزراعية — المبرمج مرتضى / Programmer Mortada · الحسابات في متصفحك؛ أسئلة صابونة العامة تذهب لخدمتها",
+speedSlider:"منزلق السرعة (م/ث)",save:"حفظ الخطة",csv:"تصدير CSV",json:"تصدير JSON",print:"طباعة التقرير",
+kArea:"مساحة الحقل (هكتار)",kFlow:"التدفق الكلي المطلوب (لتر/دقيقة)",kNozzle:"لكل فوهة (لتر/دقيقة)",kLoads:"حمولات خزان",kTime:"وقت المهمة الكلي",kProd:"إنتاجية شاملة (هكتار/ساعة)",kCost:"تكلفة لكل هكتار ($)",kDrift:"درجة أمان الانجراف /100",
+invalid:"⛔ مدخلات ناقصة أو غير صالحة — أكمل الحقول وصحّح القيم السالبة/الصفرية قبل أي حكم.",go:"✅ GO — الظروف والفوهات ضمن حدود خطتك. التزم بملصق المنتج وقواعد الطيران المحلية.",caution:"⚠️ حذر — راجع التحذيرات بالأسفل قبل الإقلاع: الانجراف أو الفوهات على الحافة.",nogo:"⛔ NO-GO — لا ترش الآن بهذه الأرقام: أصلح السبب المذكور بالتحذيرات أولاً.",
+driftLbl:s=>`درجة أمان الانجراف ${s}/100 — خصومات شفافة من الريح والارتفاع وحجم القطرة والحرارة والرطوبة (التفاصيل في التحذيرات).`,
+min:"د",hr:"س",ha:"هكتار",pass:"خط",load:"حمولة",vol:"الحجم (لتر)",prodL:"منتج (لتر)",water:"ماء (لتر)",sprayMin:"وقت الرش (د)",
+speedC:"السرعة (م/ث)",flowC:"التدفق (لتر/د)",perNozC:"/فوهة",timeC:"رش الحقل (د)",prodC:"هكتار/ساعة رش",
+tSpray:"رش فعلي",tTurn:"انعطافات",tGround:"تعبئة/بطارية",tTotal:"المجموع",
+savedEmpty:"لا خطط محفوظة بعد — سمِّ خطتك واضغط حفظ.",loadBtn:"تحميل",delBtn:"حذف",
+logInit:"فتح المخطط وحساب الخطة الافتراضية",logPreset:n=>"تطبيق إعداد بداية: "+n,logSave:n=>"حفظ خطة: "+n,logLoad:n=>"تحميل خطة: "+n,logDel:n=>"حذف خطة: "+n,logExport:f=>"تصدير "+f,logLang:"تبديل اللغة",
+how:`<ol><li>اختر إعداد بداية قريباً لطائرتك أو أدخل أرقامك مباشرة: أبعاد الحقل، عرض الرش والتداخل، السرعة، معدل الرش من ملصق المنتج.</li><li>أدخل الخزان والفوهات وضغط التشغيل، وجرعة المنتج وسعره، وطقس الموقع الحالي.</li><li>اقرأ لوحة التحكم والحكم: التدفق المطلوب يجب أن يقع ضمن قدرة فوهاتك عند ضغطك، والانجراف يجب أن يكون آمناً.</li><li>قبل الرش الحقيقي اعمل معايرة كأس لفوهة واحدة وقارن الفعلي بالمطلوب، وصحّح السرعة أو الضغط كما يقترح القسم.</li><li>احفظ الخطة وصدّرها CSV/JSON لسجل المزرعة.</li></ol>`,
+honest:"صدق النموذج: حسابات معدل وتدفق ووقت قياسية من مدخلاتك. التوزيع الفعلي يتأثر بنمط الفوهة ودوار الطائرة والتضاريس والريح المتغيرة؛ الحقل مستطيل تقريبي وخطوطه ذهاب وإياب. درجة الانجراف نموذج فحص أولي تقديري بخصومات معلنة، لا قياس ميداني. هذا مخطط هندسي لا إذن رش: ملصق المبيد والقانون المحلي وترخيص الطيران ملزمة دائماً، ولا ترش قرب الناس أو الماء أو المحاصيل الحساسة خلافاً للملصق.",
+sabPh:"اسأل صابونة عن المشروع أو أرقامك…",sabSend:"إرسال",thinking:"صابونة تفكر…",unavail:"خدمة صابونة العامة غير متاحة الآن — لكن أسئلة المشروع والأرقام أجيبها محلياً فوراً. جرّب سؤالاً عن التدفق أو الانجراف.",
+sabHello:"أهلاً! أنا صابونة AI 🔴 أشرح مخطط الرش وأقرأ أرقامك الحية من لوحة التحكم. جرّب سؤالاً سريعاً أو اسألني أي شيء.",
+quick:["ما هذا المشروع؟","اشرح لوحة التحكم","ما تدفقي الحالي؟","كيف أعمل معايرة الكأس؟","هل الانجراف آمن؟"]},
+en:{badge:"Drone Engineering · Real project",title:"Drone Agri-Spray & Dosage Planner",subtitle:"From your real field and aircraft numbers: application rate, nozzle flow, tank loads, drift risk, catch-test calibration and cost per hectare — real engineering math in your browser, no simulation, no invented readings.",credit:"Programmer Mortada · المبرمج مرتضى",
+dashT:"Dashboard — live indicators from your inputs",dashH:"Starting values are an example — replace them with your field, aircraft and site measurements. Every number here is computed now from the fields below and updates on each change. The verdict combines wind, drift and nozzle capacity.",
+presetT:"Starting presets (editable examples)",presetH:"Starting points for common spray-drone classes — always adjust them to your aircraft and product label.",
+fieldT:"Field",sprayT:"Spray system & aircraft",prodT:"Product, cost & operations",wxT:"Weather & drift risk",wxH:"Enter your current site measurements. The score's deductions are transparent below; the product label and local law override any calculation.",
+mapT:"Spray pass map & mission time",mapH:"Back-and-forth passes at your real pass spacing, colored by estimated tank load. Distance and time come from your field area and speed.",
+chartT:"Required flow vs speed",chartH:"The line is the real spray equation at your current rate and spacing; the dot is your chosen speed. The table shows the effect of changing speed.",
+loadsT:"Tank load schedule",loadsH:"Each load: its area, volume, product and water amounts, and spray time. The last load is partial when volume does not divide evenly.",
+calT:"Real catch-test calibration",calH:"Starting values are only an example — replace them with your measurement. Collect one nozzle's output at current operating pressure in a graduated cup for known seconds, and check the other nozzles for partial blockage too: we compute your actual rate and the corrected speed or pressure.",
+planT:"Save, export & event log",planName:"Plan name",logT:"Real event log",
+howT:"How to use & engineering honesty",contactT:"Contact | للتواصل",footer:"Drone Agri-Spray Planner — Programmer Mortada / المبرمج مرتضى · calculations run in your browser; general Sabouna questions go to her service",
+speedSlider:"Speed slider (m/s)",save:"Save plan",csv:"Export CSV",json:"Export JSON",print:"Print report",
+kArea:"Field area (ha)",kFlow:"Total flow required (L/min)",kNozzle:"Per nozzle (L/min)",kLoads:"Tank loads",kTime:"Total mission time",kProd:"Overall productivity (ha/h)",kCost:"Cost per hectare ($)",kDrift:"Drift safety score /100",
+invalid:"⛔ Incomplete or invalid inputs — complete the fields and fix negative/zero values before any verdict.",go:"✅ GO — conditions and nozzles are within your plan's limits. Follow the product label and local flight rules.",caution:"⚠️ Caution — review the warnings below before takeoff: drift or nozzles are on the edge.",nogo:"⛔ NO-GO — do not spray with these numbers now: fix the cause named in the warnings first.",
+driftLbl:s=>`Drift safety score ${s}/100 — transparent deductions from wind, height, droplet size, temperature and humidity (details in warnings).`,
+min:"min",hr:"h",ha:"ha",pass:"pass",load:"Load",vol:"Volume (L)",prodL:"Product (L)",water:"Water (L)",sprayMin:"Spray time (min)",
+speedC:"Speed (m/s)",flowC:"Flow (L/min)",perNozC:"/nozzle",timeC:"Field spray (min)",prodC:"Spray ha/h",
+tSpray:"Spraying",tTurn:"Turns",tGround:"Refill/battery",tTotal:"Total",
+savedEmpty:"No saved plans yet — name your plan and press Save.",loadBtn:"Load",delBtn:"Delete",
+logInit:"Opened planner and computed the default plan",logPreset:n=>"Applied preset: "+n,logSave:n=>"Saved plan: "+n,logLoad:n=>"Loaded plan: "+n,logDel:n=>"Deleted plan: "+n,logExport:f=>"Exported "+f,logLang:"Language switched",
+how:`<ol><li>Pick a preset close to your aircraft or enter your numbers directly: field size, swath and overlap, speed, and the label application rate.</li><li>Enter tank, nozzles and operating pressure, product dose and price, and current site weather.</li><li>Read the dashboard and verdict: required flow must sit within your nozzles' capacity at your pressure, and drift must be safe.</li><li>Before real spraying, catch-test one nozzle, compare actual vs required, and correct speed or pressure as the section suggests.</li><li>Save the plan and export CSV/JSON for the farm record.</li></ol>`,
+honest:"Honest model: standard rate, flow and time math from your inputs. Real deposition depends on nozzle pattern, rotor downwash, terrain and shifting wind; the field is an approximate rectangle flown back-and-forth. The drift score is a preliminary estimate model with declared deductions, not a field measurement. This is an engineering planner, not a spray permit: the pesticide label, local law and flight licensing are always binding, and never spray near people, water or sensitive crops against the label.",
+sabPh:"Ask Sabouna about the project or your numbers…",sabSend:"Send",thinking:"Sabouna is thinking…",unavail:"Sabouna's general service is unavailable right now — but project and numbers questions I answer locally at once. Try asking about flow or drift.",
+sabHello:"Hi! I'm Sabouna AI 🔴 I explain this spray planner and read your live numbers from the dashboard. Try a quick question or ask me anything.",
+quick:["What is this project?","Explain the dashboard","What is my current flow?","How do I catch-test?","Is drift safe?"]}
+};
+const FIELDS={
+field:[["len",400,"طول الحقل (م)","Field length (m)"],["wid",250,"عرض الحقل (م)","Field width (m)"]],
+spray:[["swath",7,"عرض الرش الفعّال (م)","Effective swath (m)"],["overlap",10,"تداخل الخطوط (%)","Pass overlap (%)"],["speed",6,"سرعة الطيران (م/ث)","Flight speed (m/s)"],["rate",15,"معدل الرش الكلي (لتر/هكتار)","Total application rate (L/ha)"],["tank",30,"سعة الخزان (لتر)","Tank capacity (L)"],["nozzles",8,"عدد الفوهات","Nozzle count"],["nozRated",1.2,"تدفق الفوهة المقنّن (لتر/د)","Nozzle rated flow (L/min)"],["ratedP",3,"عند ضغط مقنّن (بار)","at rated pressure (bar)"],["pressure",3,"ضغط التشغيل (بار)","Operating pressure (bar)"],["height",3,"ارتفاع الرش فوق المحصول (م)","Spray height above crop (m)"]],
+prod:[["dose",500,"جرعة المنتج (مل/هكتار)","Product dose (ml/ha)"],["price",25,"سعر المنتج ($/لتر)","Product price ($/L)"],["service",8,"كلفة خدمة الطائرة ($/هكتار)","Drone service cost ($/ha)"],["ground",18,"كلفة الرش الأرضي بدون المنتج ($/هكتار)","Ground spraying cost excl. product ($/ha)"],["battery",12,"زمن بطارية الطيران (دقيقة)","Battery flight time (min)"],["refill",3,"زمن التعبئة لكل حمولة (دقيقة)","Refill time per load (min)"],["turn",12,"زمن الانعطاف لكل خط (ثانية)","Turn time per pass (s)"],["swap",2,"زمن تبديل بطارية إضافي (دقيقة)","Extra battery swap time (min)"]],
+wx:[["wind",2,"سرعة الريح (م/ث)","Wind speed (m/s)"],["temp",28,"الحرارة (°م)","Temperature (°C)"],["hum",40,"الرطوبة النسبية (%)","Relative humidity (%)"]],
+cal:[["catchMl",213,"المجموع من فوهة واحدة (مل)","Collected from one nozzle (ml)"],["catchSec",30,"زمن الجمع (ثانية)","Collection time (s)"]]
+};
+const PRESETS=[
+{ar:"رشّاش 10 لتر",en:"10 L sprayer",v:{tank:10,swath:5,speed:5,rate:15,nozzles:4,nozRated:1.0,battery:10}},
+{ar:"رشّاش 20 لتر",en:"20 L sprayer",v:{tank:20,swath:6,speed:6,rate:15,nozzles:8,nozRated:1.0,battery:12}},
+{ar:"رشّاش 30 لتر",en:"30 L sprayer",v:{tank:30,swath:7,speed:6,rate:15,nozzles:8,nozRated:1.2,battery:12}},
+{ar:"رشّاش 40 لتر كبير",en:"40 L heavy sprayer",v:{tank:40,swath:9,speed:7,rate:20,nozzles:12,nozRated:1.4,battery:10}},
+{ar:"معدل منخفض 8 ل/هـ",en:"Low rate 8 L/ha",v:{rate:8,speed:7,swath:7,nozzles:8,nozRated:0.6,pressure:3}},
+{ar:"معدل عالٍ 30 ل/هـ",en:"High rate 30 L/ha",v:{rate:30,speed:5,swath:6}}];
+let droplet="medium";
+function buildInputs(){
+ for(const[g,arr]of Object.entries(FIELDS)){
+  $("#"+g+"Grid").innerHTML=arr.map(([id,val,ar,en])=>`<label><span data-l="${id}">${lang==="ar"?ar:en}</span><input id="in_${id}" type="number" step="any" value="${val}"></label>`).join("");
+ }
+ $("#wxGrid").insertAdjacentHTML("beforeend",`<label><span>${lang==="ar"?"حجم القطرة":"Droplet size"}</span><select id="in_droplet">
+ ${[["fine","ناعمة Fine"],["medium","متوسطة Medium"],["coarse","خشنة Coarse"],["vcoarse","خشنة جداً Very coarse"]].map(([v,l])=>`<option value="${v}" ${v===droplet?"selected":""}>${l}</option>`).join("")}</select></label>`);
+ $$("input[id^=in_],select[id^=in_]").forEach(el=>el.addEventListener("input",()=>{if(el.id==="in_droplet")droplet=el.value;if(el.id==="in_speed")$("#speedRange").value=el.value;render()}));
+}
+function vals(){const o={};for(const arr of Object.values(FIELDS))for(const[id]of arr)o[id]=parseFloat($("#in_"+id).value);o.droplet=droplet;return o}
+function setVals(o){for(const[k,v]of Object.entries(o)){const el=$("#in_"+k);if(el)el.value=v;if(k==="droplet"){droplet=v;const d=$("#in_droplet");if(d)d.value=v}}$("#speedRange").value=$("#in_speed").value;render()}
+const fmt=(n,d=2)=>isFinite(n)?Number(n).toLocaleString(lang==="ar"?"ar-EG":"en-US",{maximumFractionDigits:d,minimumFractionDigits:0}):"—";
+const fmtTime=m=>{if(!isFinite(m))return"—";const t=Math.round(m);return t<60?fmt(t,0)+" "+T[lang].min:fmt(Math.floor(t/60),0)+" "+T[lang].hr+" "+fmt(t%60,0)+" "+T[lang].min};
+let R=null,firstRender=true;const events=[];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function logEv(s){events.unshift(new Date().toLocaleTimeString(lang==="ar"?"ar-EG":"en-GB")+" — "+s);if(events.length>60)events.length=60;$("#log").innerHTML=events.slice(0,30).map(e=>`<li>${esc(e)}</li>`).join("")}
+function calc(v){
+ const bad=[];
+ const req={len:1,wid:1,swath:1,speed:1,rate:1,tank:1,nozzles:1,nozRated:1,ratedP:1,pressure:1,height:1,battery:1,catchSec:1};
+ for(const k of Object.keys(req))if(!isFinite(v[k])||v[k]<=0)bad.push(k);
+ for(const k of["dose","price","service","ground","refill","turn","swap","wind","catchMl"])if(!isFinite(v[k])||v[k]<0)bad.push(k);
+ if(!isFinite(v.overlap)||v.overlap<0||v.overlap>90)bad.push("overlap");
+ if(!isFinite(v.hum)||v.hum<0||v.hum>100)bad.push("hum");
+ if(!isFinite(v.temp)||v.temp<-20||v.temp>60)bad.push("temp");
+ if(isFinite(v.height)&&v.height>30)bad.push("height");
+ const areaHa=v.len*v.wid/10000, spacing=v.swath*(1-v.overlap/100), speedKmh=v.speed*3.6;
+ const flow=v.rate*speedKmh*spacing/600, perNoz=flow/v.nozzles;
+ const nozCap=v.nozRated*Math.sqrt(v.pressure/v.ratedP), util=perNoz/nozCap*100;
+ const passes=Math.max(1,Math.ceil(v.wid/spacing)), distM=areaHa*10000/spacing;
+ const sprayMin=distM/(v.speed*60), turnMin=(passes-1)*v.turn/60;
+ const totalVol=v.rate*areaHa, productL=v.dose/1000*areaHa, waterL=totalVol-productL;
+ const loads=(v.tank>0&&isFinite(totalVol))?Math.max(1,Math.ceil(totalVol/v.tank-1e-9)):0, areaPerTank=v.tank/v.rate;
+ const airborne=sprayMin+turnMin;
+ let extraSwaps=0,maxLoadAir=0;
+ if(loads>0&&v.battery>0){let rem=totalVol;for(let i=0;i<Math.min(loads,500);i++){const vol=Math.min(v.tank,rem);rem-=vol;const la=(vol/v.rate)/(areaHa/sprayMin)+turnMin/loads;maxLoadAir=Math.max(maxLoadAir,la);extraSwaps+=Math.max(0,Math.ceil(la/v.battery-1e-9)-1)}}
+ const battSorties=loads+extraSwaps, sorties=battSorties;
+ const groundMin=Math.max(0,loads-1)*v.refill+extraSwaps*v.swap;
+ const totalMin=airborne+groundMin, prodOverall=areaHa/(totalMin/60), prodSpray=areaHa/(sprayMin/60);
+ const costProd=productL*v.price, costServ=v.service*areaHa, costTot=costProd+costServ, costHa=costTot/areaHa;
+ const groundTot=v.ground*areaHa+costProd, saving=groundTot-costTot;
+ // drift deductions (transparent)
+ let ded=[],score=100;
+ const windD=v.wind<=2?0:v.wind<=3?10:v.wind<=4?25:v.wind<=5?45:70;
+ if(windD){score-=windD;ded.push(["wind",windD])}
+ const hD=v.height>4?Math.min(45,(v.height-4)*6):0; if(hD){score-=hD;ded.push(["height",hD])}
+ const dropD={fine:25,medium:10,coarse:0,vcoarse:0}[v.droplet]||0; if(dropD){score-=dropD;ded.push(["droplet",dropD])}
+ if(v.temp>35&&v.hum<30){score-=15;ded.push(["evap",15])} else if(v.hum<30){score-=10;ded.push(["hum",10])}
+ score=Math.max(0,Math.round(score));
+ // calibration
+ const catchPer=v.catchMl/v.catchSec*60/1000, catchTot=catchPer*v.nozzles;
+ const actualRate=catchTot*600/(speedKmh*spacing), dev=(actualRate-v.rate)/v.rate*100;
+ const corrSpeedKmh=catchTot*600/(v.rate*spacing), corrSpeed=corrSpeedKmh/3.6;
+ const needP=catchPer>0?v.pressure*Math.pow(perNoz/catchPer,2):NaN;
+ const verdict=bad.length?"invalid":(v.wind>5||score<45||util>115||productL>totalVol||Math.abs(dev)>25)?"nogo":(score<70||util>100||util<30||Math.abs(dev)>10||v.height>6)?"caution":"go";
+ return{v,areaHa,spacing,speedKmh,flow,perNoz,nozCap,util,passes,distM,sprayMin,turnMin,totalVol,productL,waterL,loads,areaPerTank,airborne,battSorties,sorties,groundMin,totalMin,prodOverall,prodSpray,costProd,costServ,costTot,costHa,groundTot,saving,score,ded,catchPer,catchTot,actualRate,dev,corrSpeed,needP,verdict,bad,extraSwaps,maxLoadAir};
+}
+function warnings(r){
+ const v=r.v,L=lang==="ar",w=[];
+ const push=(cls,ar,en)=>w.push([cls,L?ar:en]);
+ if(r.bad.length)push("bad",`حقول ناقصة/غير صالحة: ${r.bad.join(", ")} — الحكم متوقف حتى تصحيحها.`,`Incomplete/invalid fields: ${r.bad.join(", ")} — verdict suspended until fixed.`);
+ if(v.wind>5)push("bad",`الريح ${fmt(v.wind,1)} م/ث فوق 5 — خطر انجراف عالٍ، أجّل الرش.` ,`Wind ${fmt(v.wind,1)} m/s above 5 — high drift risk, postpone spraying.`);
+ else if(v.wind>3)push("",`الريح ${fmt(v.wind,1)} م/ث — انجراف ملحوظ؛ راقب اتجاهها نحو المحاصيل الحساسة والماء.` ,`Wind ${fmt(v.wind,1)} m/s — noticeable drift; watch its direction toward sensitive crops and water.`);
+ if(r.util>115)push("bad",`الفوهات مطلوبة ${fmt(r.util,0)}% من قدرتها عند ضغطك — المعدل لن يتحقق؛ اخفض السرعة/المعدل أو كبّر الفوهات.` ,`Nozzles need ${fmt(r.util,0)}% of capacity at your pressure — the rate will not be met; slow down, lower rate, or fit larger nozzles.`);
+ else if(r.util>100)push("",`الفوهات عند ${fmt(r.util,0)}% من قدرتها — على الحافة، أي انسداد جزئي يفسد المعدل.` ,`Nozzles at ${fmt(r.util,0)}% of capacity — on the edge; any partial blockage breaks the rate.`);
+ else if(r.util<30)push("",`الفوهات عند ${fmt(r.util,0)}% فقط — ضغط/تدفق منخفض قد يفسد نمط التوزيع؛ صغّر الفوهات أو ارفع المعدل.` ,`Nozzles at only ${fmt(r.util,0)}% — low flow may break the distribution pattern; fit smaller nozzles or raise the rate.`);
+ if(r.productL>r.totalVol)push("bad","جرعة المنتج أكبر من حجم الرش الكلي — مستحيل فيزيائياً؛ ارفع معدل الرش أو راجع الجرعة.","Product dose exceeds total spray volume — physically impossible; raise the application rate or recheck the dose.");
+ if(v.droplet==="fine"&&v.wind>2)push("",'قطرة ناعمة مع ريح — انجراف وتبخر عاليان؛ فوهات أخشن أأمن عادةً إن سمح الملصق.','Fine droplets with wind — high drift and evaporation; coarser nozzles are usually safer if the label allows.');
+ if(v.temp>35&&v.hum<30)push("",'حرارة عالية ورطوبة منخفضة — تبخر سريع يقلل وصول القطرة؛ الصباح الباكر أفضل عادةً.','High temperature and low humidity — fast evaporation cuts deposition; early morning is usually better.');
+ if(v.height>5)push("",`ارتفاع ${fmt(v.height,1)}م فوق المحصول — زمن سقوط أطول وانجراف أكبر؛ اخفض إن أمكن بأمان.` ,`Height ${fmt(v.height,1)} m above crop — longer fall time, more drift; lower if safely possible.`);
+ if(v.overlap<=0)push("",'تداخل صفر — أي خطأ ملاحة يترك شرائط غير مرشوشة.','Zero overlap — any navigation error leaves unsprayed strips.');
+ if(isFinite(r.dev)&&Math.abs(r.dev)>10)push("",`معايرة الكأس: معدلك الفعلي ${fmt(r.actualRate,1)} ل/هـ ينحرف ${fmt(r.dev,1)}% عن الهدف — صحّح السرعة إلى ${fmt(r.corrSpeed,2)} م/ث أو الضغط إلى ${fmt(r.needP,2)} بار.` ,`Catch test: your actual rate ${fmt(r.actualRate,1)} L/ha deviates ${fmt(r.dev,1)}% from target — correct speed to ${fmt(r.corrSpeed,2)} m/s or pressure to ${fmt(r.needP,2)} bar.`);
+ else if(isFinite(r.dev))push("ok",`معايرة الكأس ضمن ±10%: الفعلي ${fmt(r.actualRate,1)} ل/هـ مقابل هدف ${fmt(v.rate,1)}.` ,`Catch test within ±10%: actual ${fmt(r.actualRate,1)} L/ha vs target ${fmt(v.rate,1)}.`);
+ if(Math.abs(r.saving)<0.005)push("ok","مقارنة الأرضي: الكلفتان متساويتان بكلفك المدخلة.","Ground comparison: both costs are equal at your entered costs.");
+ else if(r.saving>0)push("ok",`مقارنة الأرضي: توفير تقديري $${fmt(r.saving,2)} لهذا الحقل بكلفك المدخلة (منتج+خدمة مقابل منتج+أرضي).` ,`Ground comparison: estimated saving $${fmt(r.saving,2)} on this field at your entered costs (product+service vs product+ground).`);
+ else push("",`مقارنة الأرضي: الطائرة أغلى بـ$${fmt(-r.saving,2)} لهذا الحقل بكلفك المدخلة — راجع كلفة الخدمة.` ,`Ground comparison: the drone costs $${fmt(-r.saving,2)} more on this field at your entered costs — review the service cost.`);
+ if(r.extraSwaps>0)push("",`زمن الحمولة الواحدة حتى ${fmt(r.maxLoadAir,1)} دقيقة يتجاوز بطاريتك ${fmt(v.battery,1)} دقيقة — أُضيف ${r.extraSwaps} هبوط تبديل بطارية داخل الحمولات لوقت الأرض.` ,`A single load takes up to ${fmt(r.maxLoadAir,1)} min, exceeding your ${fmt(v.battery,1)} min battery — ${r.extraSwaps} in-load battery swap landings were added to ground time.`);
+ return w;
+}
+function render(){
+ const t=T[lang],v=vals(),r=calc(v);R=r;
+ $("#speedVal").textContent=fmt(v.speed,1)+" m/s ("+fmt(r.speedKmh,1)+" km/h)";
+ const kpis=[
+  [fmt(r.areaHa,2),t.kArea+" · "+fmt(r.areaHa*4,1)+(lang==="ar"?" دونم":" dunum"),""],[fmt(r.flow,2),t.kFlow,r.util>115?"bad":r.util>100||r.util<30?"warn":""],
+  [fmt(r.perNoz,2),t.kNozzle+" · "+fmt(r.util,1)+"%",r.util>115?"bad":r.util>100||r.util<30?"warn":""],[fmt(r.loads,0),t.kLoads+" · "+fmt(r.passes,0)+" "+t.pass,""],
+  [fmtTime(r.totalMin),t.kTime,""],[fmt(r.prodOverall,2),t.kProd,""],
+  ["$"+fmt(r.costHa,2),t.kCost,""],[fmt(r.score,0),t.kDrift,r.score<45?"bad":r.score<70?"warn":""]];
+ $("#kpis").innerHTML=kpis.map(([b,s,c],i)=>`<div class="kpi ${c}" ${firstRender?`style="animation-delay:${i*60}ms"`:'style="animation:none"'}><b>${b}</b><span>${s}</span></div>`).join("");firstRender=false;
+ const vd=$("#verdict");vd.className=r.verdict;vd.id="verdict";vd.textContent=t[r.verdict];
+ $("#driftBar").style.width=r.score+"%";$("#driftBar").style.background=r.score<45?"var(--red)":r.score<70?"var(--amb)":"var(--grn)";
+ $("#driftLabel").textContent=t.driftLbl(r.score)+(lang==="ar"?` الريح ${fmt(v.wind,1)} م/ث (${fmt(v.wind*3.6,1)} كم/س).`:` Wind ${fmt(v.wind,1)} m/s (${fmt(v.wind*3.6,1)} km/h).`);
+ const dedNames={wind:lang==="ar"?"ريح":"wind",height:lang==="ar"?"ارتفاع":"height",droplet:lang==="ar"?"حجم قطرة":"droplet",evap:lang==="ar"?"تبخر حرارة/رطوبة":"evaporation",hum:lang==="ar"?"رطوبة منخفضة":"low humidity"};
+ $("#driftDed").textContent=r.ded.length?(lang==="ar"?"خصومات الدرجة (نموذج فحص أولي تقديري): ":"Score deductions (preliminary estimate model): ")+r.ded.map(([k,d])=>`${dedNames[k]} −${fmt(d,1)}`).join(" · "):(lang==="ar"?"لا خصومات انجراف.":"No drift deductions.");
+ $("#warns").innerHTML=warnings(r).map(([c,s])=>`<li class="${c}">${s}</li>`).join("");
+ drawMap(r);drawChart(r);drawTables(r);drawCal(r);
+}
+function drawMap(r){
+ const v=r.v,W=800,H=420,pad=34;
+ const sx=(W-2*pad)/Math.max(v.len,1),sy=(H-2*pad)/Math.max(v.wid,1),s=Math.min(sx,sy);
+ const fw=v.len*s,fh=v.wid*s,x0=(W-fw)/2,y0=(H-fh)/2;
+ const colors=["#a3e635","#22d3ee","#fbbf24","#f472b6","#34d399","#818cf8","#fb923c","#2dd4bf"];
+ const loadBounds=[];{let rem=r.totalVol,acc=0;for(let i=0;i<r.loads;i++){const vol=Math.min(v.tank,rem);rem-=vol;acc+=vol;loadBounds.push(r.totalVol>0?acc/r.totalVol:1)}}
+ let lines="",path="";
+ const n=Math.min(r.passes,120);
+ for(let i=0;i<n;i++){
+   const yy=y0+fh*(n===1?.5:(i+.5)/n),frac=r.passes>0?(i+.5)/Math.max(n,1)*(n/r.passes)+(r.passes>n?0:0):0;
+   const loadIdx=Math.max(0,loadBounds.findIndex(b=>((i+.5)/n)<=b+1e-9)),c=colors[(loadIdx<0?r.loads-1:loadIdx)%colors.length];
+   lines+=`<line class="passline" x1="${x0+6}" y1="${yy}" x2="${x0+fw-6}" y2="${yy}" stroke="${c}" stroke-width="2.4" opacity=".85"/>`;
+   const xa=i%2?x0+fw-6:x0+6,xb=i%2?x0+6:x0+fw-6;
+   path+=(i===0?`M${xa},${yy}`:` L${xa},${yy}`)+` L${xb},${yy}`;
+ }
+ $("#fieldMap").innerHTML=`
+ <rect x="${x0}" y="${y0}" width="${fw}" height="${fh}" rx="10" fill="rgba(163,230,53,.07)" stroke="#a3e635" stroke-width="2"/>
+ ${lines}
+ ${matchMedia("(prefers-reduced-motion: reduce)").matches?`<circle cx="${x0+8}" cy="${y0+fh/2}" r="8" fill="#e53935" stroke="#fff" stroke-width="2.5"/>`:`<circle r="8" fill="#e53935" stroke="#fff" stroke-width="2.5"><animateMotion dur="${Math.max(6,Math.min(24,r.sprayMin))}s" repeatCount="indefinite" path="${path}"/></circle>`}
+ <text x="${W/2}" y="${y0-10}" fill="#eef7f0" font-size="16" text-anchor="middle">${fmt(v.len,0)} m × ${fmt(v.wid,0)} m · ${fmt(r.areaHa,2)} ${T[lang].ha} · ${fmt(r.passes,0)} ${T[lang].pass} · ${lang==="ar"?"مسافة تمرير":"spacing"} ${fmt(r.spacing,2)} m</text>
+ <text x="${W/2}" y="${y0+fh+24}" fill="#a7c4ae" font-size="14" text-anchor="middle">${lang==="ar"?"مسافة رش تقريبية":"Approx. spray distance"} ${fmt(r.distM/1000,2)} km · ${lang==="ar"?"حجم كلي":"total volume"} ${fmt(r.totalVol,0)} L · ${lang==="ar"?"منتج":"product"} ${fmt(r.productL,1)} L${r.passes>120?(lang==="ar"?" · تُرسم 120 خطاً للتوضيح من أصل "+fmt(r.passes,0):" · drawing 120 of "+fmt(r.passes,0)+" passes for clarity"):""}</text>`;
+ $("#mapLegend").innerHTML=Array.from({length:Math.min(r.loads,12)},(_,i)=>`<span><i style="display:inline-block;width:14px;height:14px;border-radius:4px;background:${colors[i%colors.length]};vertical-align:-2px"></i> ${T[lang].load} ${i+1}</span>`).join("")+(r.loads>12?`<span>… ${fmt(r.loads,0)} ${T[lang].kLoads}</span>`:"");
+ const t=T[lang],mx=Math.max(r.sprayMin,r.turnMin,r.groundMin,1);
+ const rows=[[t.tSpray,r.sprayMin,"#34d399"],[t.tTurn,r.turnMin,"#22d3ee"],[t.tGround,r.groundMin,"#fbbf24"]];
+ $("#timeBars").innerHTML=rows.map(([l,m,c])=>`<div class="bar-row"><span>${l}</span><div class="bar"><i style="width:${m/mx*100}%;background:${c}"></i></div><b>${fmtTime(m)}</b></div>`).join("")
+  +`<div class="bar-row"><span><b>${t.tTotal}</b></span><div></div><b>${fmtTime(r.totalMin)}</b></div>`;
+}
+function drawChart(r){
+ const c=$("#flowChart"),ctx=c.getContext("2d"),W=c.width,H=c.height,v=r.v;
+ ctx.clearRect(0,0,W,H);const padL=70,padR=24,padT=26,padB=46;
+ const capTot0=r.nozCap*v.nozzles,maxSpeed=Math.max(12,Math.ceil(v.speed||12)),maxFlow=Math.max(v.rate*maxSpeed*3.6*r.spacing/600,isFinite(capTot0)?capTot0:0,r.flow||0)*1.12||1;
+ const X=s=>padL+(W-padL-padR)*(s-1)/(maxSpeed-1),Y=f=>H-padB-(H-padT-padB)*f/maxFlow;
+ ctx.strokeStyle="rgba(255,255,255,.18)";ctx.fillStyle="#a7c4ae";ctx.font="15px system-ui";
+ for(let i=0;i<=4;i++){const f=maxFlow*i/4,y=Y(f);ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(W-padR,y);ctx.stroke();ctx.fillText(fmt(f,1),8,y+5)}
+ for(let s=1;s<=maxSpeed;s+=maxSpeed>16?2:1){ctx.fillText(fmt(s,0),X(s)-4,H-18)}
+ ctx.fillText(lang==="ar"?"السرعة (م/ث)":"Speed (m/s)",W/2-50,H-2);
+ ctx.fillText("L/min",8,18);
+ // nozzle capacity line
+ const capTot=r.nozCap*v.nozzles;
+ if(capTot<maxFlow){ctx.strokeStyle="#f87171";ctx.setLineDash([7,6]);ctx.beginPath();ctx.moveTo(padL,Y(capTot));ctx.lineTo(W-padR,Y(capTot));ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle="#f87171";ctx.fillText((lang==="ar"?"قدرة الفوهات عند ضغطك ":"Nozzle capacity at your pressure ")+fmt(capTot,1)+" L/min",padL+8,Y(capTot)-8)}
+ ctx.strokeStyle="#a3e635";ctx.lineWidth=3.4;ctx.beginPath();
+ for(let s=1;s<=maxSpeed;s+=.25){const f=v.rate*s*3.6*r.spacing/600;s===1?ctx.moveTo(X(s),Y(f)):ctx.lineTo(X(s),Y(f))}
+ ctx.stroke();ctx.lineWidth=1;
+ ctx.fillStyle="#e53935";ctx.beginPath();ctx.arc(X(Math.max(1,v.speed)),Y(r.flow),8,0,7);ctx.fill();
+ ctx.strokeStyle="#fff";ctx.stroke();
+ ctx.fillStyle="#eef7f0";ctx.fillText(fmt(r.flow,2)+" L/min @ "+fmt(v.speed,1)+" m/s",Math.min(W-210,X(v.speed)+14),Y(r.flow)-12);
+}
+function drawTables(r){
+ const t=T[lang],v=r.v;
+ let rows=[2,4,6,8,10].map(s=>{
+  const f=v.rate*s*3.6*r.spacing/600,spray=r.distM/(s*60);
+  return `<tr${s===v.speed?' style="background:rgba(163,230,53,.12)"':""}><td>${s}</td><td>${fmt(f,2)}</td><td>${fmt(f/v.nozzles,2)}</td><td>${fmt(f/(r.nozCap*v.nozzles)*100,1)}%</td><td>${fmt(spray,1)}</td><td>${fmt(r.areaHa/(spray/60),2)}</td></tr>`}).join("");
+ $("#sensTable").innerHTML=`<tr><th>${t.speedC}</th><th>${t.flowC}</th><th>${t.perNozC}</th><th>${lang==="ar"?"استغلال الفوهات":"Nozzle util."}</th><th>${t.timeC}</th><th>${t.prodC}</th></tr>${rows}`;
+ let lr="",remaining=r.totalVol,areaLeft=r.areaHa;
+ for(let i=1;i<=Math.min(r.loads,60);i++){
+  const vol=Math.min(v.tank,remaining),area=vol/v.rate,prod=v.dose/1000*area;
+  lr+=`<tr><td>${t.load} ${i}</td><td>${fmt(area,2)} ${t.ha}</td><td>${fmt(vol,1)}</td><td>${fmt(prod,2)}</td><td>${fmt(vol-prod,2)}</td><td>${fmt(area/(r.prodSpray/60),1)}</td></tr>`;
+  remaining-=vol;areaLeft-=area;
+ }
+ if(r.loads>60)lr+=`<tr><td colspan="6">… +${fmt(r.loads-60,0)} ${t.kLoads} (${lang==="ar"?"مجمّعة في صف المجموع":"included in the total row"})</td></tr>`;
+ $("#loadsTable").innerHTML=`<tr><th>#</th><th>${t.ha}</th><th>${t.vol}</th><th>${t.prodL}</th><th>${t.water}</th><th>${t.sprayMin}</th></tr>${lr}
+ <tr><td><b>${t.tTotal}</b></td><td><b>${fmt(r.areaHa,2)} ${t.ha}</b></td><td><b>${fmt(r.totalVol,1)}</b></td><td><b>${fmt(r.productL,2)}</b></td><td><b>${fmt(r.waterL,1)}</b></td><td><b>${fmt(r.sprayMin,1)}</b></td></tr>`;
+}
+function drawCal(r){
+ const v=r.v,L=lang==="ar";
+ $("#calOut").innerHTML=L?
+ `خرج الفوهة الفعلي: <b>${fmt(r.catchPer,2)} لتر/دقيقة</b> · الكلي: <b>${fmt(r.catchTot,2)} لتر/دقيقة</b> مقابل مطلوب <b>${fmt(r.flow,2)}</b>.<br>
+ معدلك الفعلي بسرعتك الحالية: <b>${fmt(r.actualRate,1)} لتر/هكتار</b> (انحراف ${fmt(r.dev,1)}% عن هدف ${fmt(v.rate,1)}).<br>
+ التصحيح بالسرعة: اطِر <b>${fmt(r.corrSpeed,2)} م/ث</b> بدل ${fmt(v.speed,1)} · أو بالضغط: <b>${fmt(r.needP,2)} بار</b> بدل ${fmt(v.pressure,1)} (إن سمحت الفوهة والملصق).`:
+ `Actual per-nozzle output: <b>${fmt(r.catchPer,2)} L/min</b> · total <b>${fmt(r.catchTot,2)} L/min</b> vs required <b>${fmt(r.flow,2)}</b>.<br>
+ Your actual rate at current speed: <b>${fmt(r.actualRate,1)} L/ha</b> (${fmt(r.dev,1)}% deviation from ${fmt(v.rate,1)} target).<br>
+ Correct by speed: fly <b>${fmt(r.corrSpeed,2)} m/s</b> instead of ${fmt(v.speed,1)} · or by pressure: <b>${fmt(r.needP,2)} bar</b> instead of ${fmt(v.pressure,1)} (if nozzle and label allow).`;
+}
+/* presets, save, export */
+function buildPresets(){
+ $("#presets").innerHTML=PRESETS.map((p,i)=>`<button class="preset" type="button" data-p="${i}">🚁 ${lang==="ar"?p.ar:p.en}</button>`).join("");
+ $$("#presets .preset").forEach(b=>b.onclick=()=>{const p=PRESETS[+b.dataset.p];setVals(p.v);logEv(T[lang].logPreset(lang==="ar"?p.ar:p.en))});
+}
+const LS="agriSprayPlans";
+const getSaved=()=>{try{const s=JSON.parse(localStorage.getItem(LS));return Array.isArray(s)?s.filter(x=>x&&typeof x==="object"&&x.v&&typeof x.v==="object"):[]}catch{return[]}};
+const storeSaved=s=>{try{localStorage.setItem(LS,JSON.stringify(s));return true}catch(e){alert(lang==="ar"?"تعذّر الحفظ في المتصفح (تخزين ممتلئ أو محظور).":"Could not save in browser storage (full or blocked).");return false}};
+function drawSaved(){
+ const s=getSaved(),t=T[lang];
+ $("#savedList").innerHTML=s.length?s.map((p,i)=>`<div class="saved-item"><span><b>${esc(p.name)}</b> · ${p.date} · ${fmt(p.area,2)} ${t.ha} · ${fmt(p.flow,2)} L/min · ${fmt(p.loads,0)} ${t.kLoads}</span>
+ <span><button class="btn ghost" data-load="${i}" type="button">${t.loadBtn}</button> <button class="btn ghost" data-del="${i}" type="button">${t.delBtn}</button></span></div>`).join("")
+ :`<p class="hint">${t.savedEmpty}</p>`;
+ $$("[data-load]").forEach(b=>b.onclick=()=>{const p=getSaved()[+b.dataset.load];setVals(p.v);logEv(t.logLoad(p.name))});
+ $$("[data-del]").forEach(b=>b.onclick=()=>{const s2=getSaved(),p=s2.splice(+b.dataset.del,1)[0];storeSaved(s2);drawSaved();logEv(t.logDel(p.name))});
+}
+function download(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function summaryObj(){const r=R,v=r.v;return{project:"Drone Agri-Spray & Dosage Planner",credit:"Programmer Mortada / المبرمج مرتضى",date:new Date().toISOString(),inputs:v,results:{areaHa:+r.areaHa.toFixed(3),spacingM:+r.spacing.toFixed(3),flowLmin:+r.flow.toFixed(3),perNozzleLmin:+r.perNoz.toFixed(3),nozzleUtilPct:+r.util.toFixed(1),passes:r.passes,totalVolumeL:+r.totalVol.toFixed(1),productL:+r.productL.toFixed(2),loads:r.loads,sprayMin:+r.sprayMin.toFixed(1),totalMin:+r.totalMin.toFixed(1),productivityHaH:+r.prodOverall.toFixed(2),costPerHa:+r.costHa.toFixed(2),driftScore:r.score,driftDeductions:r.ded,verdict:r.verdict,totalCost:+r.costTot.toFixed(2),groundTotalCost:+r.groundTot.toFixed(2),savingVsGround:+r.saving.toFixed(2),extraBatterySwaps:r.extraSwaps,catchActualRateLha:+r.actualRate.toFixed(2),correctedSpeedMs:+r.corrSpeed.toFixed(2)}}}
+$("#saveBtn").onclick=()=>{if(R.bad.length){alert(lang==="ar"?"صحّح الحقول الناقصة/غير الصالحة قبل الحفظ.":"Fix incomplete/invalid fields before saving.");return}const name=$("#planName").value.trim()||(lang==="ar"?"خطة رش ":"Spray plan ")+new Date().toLocaleDateString();
+ const s=getSaved();s.unshift({name,date:new Date().toLocaleString(),v:vals(),area:R.areaHa,flow:R.flow,loads:R.loads});
+ if(!storeSaved(s.slice(0,30)))return;drawSaved();logEv(T[lang].logSave(name))};
+$("#csvBtn").onclick=()=>{if(R.bad.length){alert(lang==="ar"?"صحّح الحقول قبل التصدير.":"Fix fields before exporting.");return}const o=summaryObj();let csv="key,value\n"+Object.entries(o.inputs).map(([k,v])=>`input_${k},${v}`).join("\n")+"\n"+Object.entries(o.results).map(([k,v])=>`result_${k},${v}`).join("\n");
+ download("drone-agri-spray-plan.csv",csv,"text/csv");logEv(T[lang].logExport("CSV"))};
+$("#jsonBtn").onclick=()=>{if(R.bad.length){alert(lang==="ar"?"صحّح الحقول قبل التصدير.":"Fix fields before exporting.");return}download("drone-agri-spray-plan.json",JSON.stringify(summaryObj(),null,2),"application/json");logEv(T[lang].logExport("JSON"))};
+$("#printBtn").onclick=()=>{logEv(lang==="ar"?"طباعة التقرير":"Printed report");window.print()};
+$("#speedRange").addEventListener("input",e=>{$("#in_speed").value=e.target.value;render()});
+/* language */
+function applyLang(){
+ const t=T[lang];document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+ $$("[data-i]").forEach(el=>{const k=el.dataset.i;if(t[k])el.textContent=t[k]});
+ $("#howBody").innerHTML=t.how;$("#langBtn").textContent=lang==="ar"?"English":"العربية";
+ $("#saveBtn").textContent="💾 "+t.save;$("#csvBtn").textContent="⬇ "+t.csv;$("#jsonBtn").textContent="⬇ "+t.json;$("#printBtn").textContent="🖨 "+t.print;
+ $("#sabInput").placeholder=t.sabPh;$("#sabSend").textContent=t.sabSend;
+ const keep=valsSafe();buildInputs();if(keep)setValsQuiet(keep);buildPresets();drawSaved();render();buildQuick();
+}
+function valsSafe(){try{return vals()}catch{return null}}
+function setValsQuiet(o){for(const[k,v]of Object.entries(o)){const el=$("#in_"+k);if(el)el.value=v;if(k==="droplet"){droplet=v;const d=$("#in_droplet");if(d)d.value=v}}$("#speedRange").value=$("#in_speed").value}
+$("#langBtn").onclick=()=>{lang=lang==="ar"?"en":"ar";try{localStorage.setItem("agriLang",lang)}catch(e){}applyLang();logEv(T[lang].logLang)};
+/* Sabouna AI */
+const sabBtn=$("#sabBtn"),sabPanel=$("#sabPanel");let sabOpened=false;const sabHist=[];
+const eyeMove=e=>{
+ const r=sabBtn.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+ const dx=e.clientX-cx,dy=e.clientY-cy,d=Math.hypot(dx,dy)||1,m=Math.min(3.2,d/40);
+ $$(".pupil").forEach(p=>p.style.transform=`translate(${dx/d*m}px,${dy/d*m}px)`);
+};
+document.addEventListener("pointermove",eyeMove);document.addEventListener("pointerdown",eyeMove);
+function sabMsg(text,who){const d=document.createElement("div");d.className="msg "+who;d.textContent=text;$("#sabMsgs").appendChild(d);$("#sabMsgs").scrollTop=1e9;return d}
+function buildQuick(){$("#sabQuick").innerHTML=T[lang].quick.map(q=>`<button type="button">${q}</button>`).join("");
+ $$("#sabQuick button").forEach(b=>b.onclick=()=>askSab(b.textContent))}
+sabBtn.onclick=()=>{const open=sabPanel.hidden;sabPanel.hidden=!open;sabBtn.setAttribute("aria-expanded",open);
+ if(open){if(!sabOpened){sabOpened=true;sabMsg(T[lang].sabHello,"bot")}$("#sabInput").focus()}};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!sabPanel.hidden){sabPanel.hidden=true;sabBtn.setAttribute("aria-expanded","false");sabBtn.focus()}});
+$("#sabClose").onclick=()=>{sabPanel.hidden=true;sabBtn.setAttribute("aria-expanded","false")};
+function localAnswer(q){
+ const s=q.toLowerCase(),r=R,v=r.v,L=lang==="ar";
+ if(/اسمك|من انت|من أنت|منو انت|منو أنت|شنو انت|who are you|your name/.test(s))return L?"أنا صابونة AI 🔴 مساعدة المبرمج مرتضى داخل هذا المشروع.":"I am Sabouna AI 🔴, Programmer Mortada's assistant inside this project.";
+ if(/من صنع|منو صنع|من طور|منو طور|من عمل|المطور|who made|who built|who created|developer/.test(s))return L?"صنعني وطوّر هذا المشروع المبرمج مرتضى (Programmer Mortada).":"I and this project were made by Programmer Mortada (المبرمج مرتضى).";
+ if(/ما هذا|شنو هذا|what is this|about/.test(s))return L?"هذا مخطّط رشّ المسيّرات الزراعية والجرعات: من أبعاد حقلك ومعدل الرش وسرعتك وعرض الرش يحسب التدفق المطلوب وقدرة الفوهات وحمولات الخزان ووقت المهمة وخطر الانجراف والتكلفة لكل هكتار، مع معايرة كأس حقيقية. حسابات قياسية من مدخلاتك — لا محاكاة.":"This is the Drone Agri-Spray & Dosage Planner: from your field size, application rate, speed and swath it computes required flow, nozzle capacity, tank loads, mission time, drift risk and cost per hectare, with a real catch-test calibration. Standard math from your inputs — no simulation.";
+ if(/لوحة|داشبورد|dashboard|مؤشر/.test(s))return L?`لوحة التحكم 8 مؤشرات حية: مساحة الحقل ${fmt(r.areaHa,2)} هكتار، التدفق الكلي ${fmt(r.flow,2)} لتر/دقيقة، لكل فوهة ${fmt(r.perNoz,2)} (${fmt(r.util,0)}% من قدرتها)، ${fmt(r.loads,0)} حمولات خزان، وقت المهمة ${fmtTime(r.totalMin)}، إنتاجية ${fmt(r.prodOverall,2)} هكتار/ساعة، تكلفة $${fmt(r.costHa,2)}/هكتار، ودرجة أمان انجراف ${r.score}/100. الحكم الحالي: ${T.ar[r.verdict]}`:`The dashboard has 8 live indicators: field area ${fmt(r.areaHa,2)} ha, total flow ${fmt(r.flow,2)} L/min, per nozzle ${fmt(r.perNoz,2)} (${fmt(r.util,0)}% of capacity), ${fmt(r.loads,0)} tank loads, mission time ${fmtTime(r.totalMin)}, productivity ${fmt(r.prodOverall,2)} ha/h, cost $${fmt(r.costHa,2)}/ha, drift safety ${r.score}/100. Current verdict: ${T.en[r.verdict]}`;
+ if(/تدفق|flow|فوهة|nozzle/.test(s))return L?`تدفقك المطلوب الآن ${fmt(r.flow,2)} لتر/دقيقة = المعدل ${fmt(v.rate,1)} × السرعة ${fmt(r.speedKmh,1)} كم/س × مسافة التمرير ${fmt(r.spacing,2)}م ÷ 600. لكل فوهة ${fmt(r.perNoz,2)} لتر/دقيقة، وقدرة فوهتك عند ${fmt(v.pressure,1)} بار ${fmt(r.nozCap,2)}، أي استغلال ${fmt(r.util,0)}%.`:`Your required flow now is ${fmt(r.flow,2)} L/min = rate ${fmt(v.rate,1)} × speed ${fmt(r.speedKmh,1)} km/h × spacing ${fmt(r.spacing,2)} m ÷ 600. Per nozzle ${fmt(r.perNoz,2)} L/min; your nozzle capacity at ${fmt(v.pressure,1)} bar is ${fmt(r.nozCap,2)}, i.e. ${fmt(r.util,0)}% utilization.`;
+ if(/انجراف|drift|ريح|wind/.test(s))return L?`درجة أمان الانجراف ${r.score}/100 بريح ${fmt(v.wind,1)} م/ث وارتفاع ${fmt(v.height,1)}م وقطرة ${{fine:"ناعمة",medium:"متوسطة",coarse:"خشنة",vcoarse:"خشنة جداً"}[v.droplet]||v.droplet}. الحكم الحالي: ${T.ar[r.verdict]} فوق 5 م/ث الحكم NO-GO عندي دائماً، وملصق المنتج يعلو حسابي.`:`Drift safety is ${r.score}/100 with wind ${fmt(v.wind,1)} m/s, height ${fmt(v.height,1)} m and ${v.droplet} droplets. Above 5 m/s my verdict is always NO-GO, and the product label overrides my math.`;
+ if(/معاير|كأس|catch|calibrat/.test(s))return L?`معايرة الكأس: اجمع خرج فوهة واحدة ${fmt(v.catchSec,0)} ثانية في كأس مدرّج. قياسك الحالي ${fmt(v.catchMl,0)} مل يعني ${fmt(r.catchPer,2)} لتر/دقيقة للفوهة ومعدلاً فعلياً ${fmt(r.actualRate,1)} لتر/هكتار (انحراف ${fmt(r.dev,1)}%). صحّح بالسرعة ${fmt(r.corrSpeed,2)} م/ث أو الضغط ${fmt(r.needP,2)} بار.`:`Catch test: collect one nozzle for ${fmt(v.catchSec,0)} s in a graduated cup. Your current ${fmt(v.catchMl,0)} ml means ${fmt(r.catchPer,2)} L/min per nozzle and an actual rate of ${fmt(r.actualRate,1)} L/ha (${fmt(r.dev,1)}% deviation). Correct with speed ${fmt(r.corrSpeed,2)} m/s or pressure ${fmt(r.needP,2)} bar.`;
+ if(/خزان|حمول|tank|load/.test(s))return L?`تحتاج ${fmt(r.loads,0)} حمولات: الحجم الكلي ${fmt(r.totalVol,0)} لتر على ${fmt(r.areaHa,2)} هكتار، كل خزان ${fmt(v.tank,0)} لتر يغطي ${fmt(r.areaPerTank,2)} هكتار. منتج كلي ${fmt(r.productL,1)} لتر وماء ${fmt(r.waterL,0)} لتر.`:`You need ${fmt(r.loads,0)} loads: total volume ${fmt(r.totalVol,0)} L over ${fmt(r.areaHa,2)} ha; each ${fmt(v.tank,0)} L tank covers ${fmt(r.areaPerTank,2)} ha. Total product ${fmt(r.productL,1)} L, water ${fmt(r.waterL,0)} L.`;
+ if(/تكلف|سعر|cost|price/.test(s))return L?`تكلفتك $${fmt(r.costHa,2)} لكل هكتار (منتج $${fmt(r.costProd,0)} + خدمة $${fmt(r.costServ,0)} = $${fmt(r.costTot,0)} للحقل). مقابل الأرضي بكلفك: ${r.saving>=0?"توفير":"زيادة"} $${fmt(Math.abs(r.saving),0)}.`:`Your cost is $${fmt(r.costHa,2)} per hectare (product $${fmt(r.costProd,0)} + service $${fmt(r.costServ,0)} = $${fmt(r.costTot,0)} for the field). Vs ground at your costs: ${r.saving>=0?"saving":"extra"} $${fmt(Math.abs(r.saving),0)}.`;
+ if(/وقت|مدة|time|how long/.test(s))return L?`وقت المهمة ${fmtTime(r.totalMin)}: رش ${fmtTime(r.sprayMin)} + انعطافات ${fmtTime(r.turnMin)} + تعبئة/بطارية ${fmtTime(r.groundMin)}، بإنتاجية شاملة ${fmt(r.prodOverall,2)} هكتار/ساعة.`:`Mission time ${fmtTime(r.totalMin)}: spraying ${fmtTime(r.sprayMin)} + turns ${fmtTime(r.turnMin)} + refill/battery ${fmtTime(r.groundMin)}, at ${fmt(r.prodOverall,2)} ha/h overall.`;
+ if(/كيف|استخدم|how to|use/.test(s))return L?"أدخل أبعاد الحقل ومعدل الرش من الملصق والسرعة وعرض الرش والخزان والفوهات والطقس، اقرأ لوحة التحكم والحكم، ثم اعمل معايرة كأس قبل الرش الحقيقي واحفظ الخطة وصدّرها.":"Enter field size, label rate, speed, swath, tank, nozzles and weather; read the dashboard and verdict; catch-test before real spraying; then save and export the plan.";
+ if(/أرقامي|ارقامي|my numbers|current/.test(s))return localAnswer(L?"لوحة التحكم":"dashboard");
+ return null;
+}
+async function askSab(q){
+ if(!q.trim())return;sabMsg(q,"me");
+ const local=localAnswer(q);
+ if(local){sabMsg(local,"bot");return}
+ const wait=sabMsg(T[lang].thinking,"bot");
+ try{
+  const ctrl=new AbortController();setTimeout(()=>ctrl.abort(),45000);
+  const res=await fetch("https://sabouna-ai-production.up.railway.app/api/assistant/chat",{method:"POST",headers:{"Content-Type":"application/json"},signal:ctrl.signal,
+   body:JSON.stringify({message:q,project:"Drone Agri-Spray & Dosage Planner",lang,history:sabHist.slice(-10)})});
+  sabHist.push({role:"user",content:q});
+  const data=await res.json().catch(()=>({}));
+  wait.textContent=data.reply||data.error||T[lang].unavail;
+  if(data.reply)sabHist.push({role:"assistant",content:data.reply});
+ }catch{wait.textContent=T[lang].unavail}
+ $("#sabMsgs").scrollTop=1e9;
+}
+$("#sabForm").onsubmit=e=>{e.preventDefault();const q=$("#sabInput").value;$("#sabInput").value="";askSab(q)};
+/* init */
+buildInputs();applyLang();logEv(T[lang].logInit);
+</script>
+</body>
+</html>
