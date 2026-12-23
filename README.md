@@ -3,7 +3,7 @@
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-Open-22d3ee?style=for-the-badge)](https://murtaza-omr.github.io/drone-agri-spray-planner/)
 [![Stars](https://img.shields.io/github/stars/Murtaza-omr/drone-agri-spray-planner?style=for-the-badge&color=yellow)](https://github.com/Murtaza-omr/drone-agri-spray-planner)
 
-**المبرمج مرتضى · Programmer Mortada**
+**المطور مرتضى · Developer Mortada**
 
 ## بالعربي
 مخطّط هندسي حقيقي لمهام رشّ المسيّرات الزراعية من أرقام حقلك وطائرتك الفعلية: معدل الرش (لتر/هكتار) والسرعة وعرض الرش والتداخل تعطي التدفق الكلي المطلوب `Flow = Rate × Speed × Spacing ÷ 600`، وقدرة الفوهات عند ضغط التشغيل (تتناسب مع جذر الضغط)، وحمولات الخزان بجدول منتج/ماء لكل حمولة، وخطوط رش ذهاب وإياب على خريطة حقل متحركة، ووقت مهمة كامل (رش + انعطافات + تعبئة/بطارية)، ودرجة أمان انجراف شفافة الخصومات من الريح والارتفاع وحجم القطرة والحرارة والرطوبة مع حكم Go/Caution/No-Go، ومعايرة كأس حقيقية (Catch Test) تحسب معدلك الفعلي والسرعة أو الضغط المصححين، وتكلفة لكل هكتار ومقارنة بالرش الأرضي، وحفظ خطط وتصدير CSV/JSON. لوحة تحكم بارزة بـ8 مؤشرات حية ورسم تدفق مقابل سرعة — كلها محلياً في المتصفح، ثنائية اللغة عربي RTL / إنجليزي، مع مساعد صابونة AI.
@@ -30,9 +30,9 @@ A real engineering planner for agricultural spray-drone missions from your actua
 5. Before real spraying, catch-test one nozzle, correct speed or pressure, then save and export the plan.
 
 ## بحث | Search
-drone spray calculator, agricultural drone application rate, nozzle flow calculator, spray drift, catch test calibration, tank loads, cost per hectare, Arabic RTL, حاسبة رش المسيّرة الزراعية، معدل الرش، تدفق الفوهات، انجراف الرش، معايرة الكأس، هندسة طائرات مسيّرة، صابونة AI، المبرمج مرتضى، Programmer Mortada
+drone spray calculator, agricultural drone application rate, nozzle flow calculator, spray drift, catch test calibration, tank loads, cost per hectare, Arabic RTL, حاسبة رش المسيّرة الزراعية، معدل الرش، تدفق الفوهات، انجراف الرش، معايرة الكأس، هندسة طائرات مسيّرة، صابونة AI، المطور مرتضى، Developer Mortada
 
-**الاعتماد | Credit:** المبرمج مرتضى / Programmer Mortada
+**الاعتماد | Credit:** المطور مرتضى / Developer Mortada
 
 ## للتواصل | Contact
 - Instagram: [@hd34](https://instagram.com/hd34)
